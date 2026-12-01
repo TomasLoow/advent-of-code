@@ -8,6 +8,18 @@ import kotlin.test.assertEquals
 
 class NumbersKtTest {
     @Test
+    fun `test long binary conversions`() {
+        kotlin.test.assertContentEquals(booleanArrayOf(false), 0L.toBinaryArray())
+        kotlin.test.assertContentEquals(booleanArrayOf(true, false, true), 5L.toBinaryArray())
+        assertEquals(0L, booleanArrayOf().toLong())
+        assertEquals(5L, listOf(false, true, false, true).toLong())
+        for (value in listOf(0L, 1L, 5L, 1L shl 40, Long.MAX_VALUE)) {
+            assertEquals(value, value.toBinaryArray().toLong())
+            assertEquals(value, value.toBinaryArray().toList().toLong())
+        }
+        kotlin.test.assertFailsWith<IllegalArgumentException> { (-1L).toBinaryArray() }
+    }
+    @Test
     fun `test concat long`() {
         repeat(100000) {
             val x = (Math.random() * 1_000_000).roundToLong()

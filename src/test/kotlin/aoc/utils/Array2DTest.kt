@@ -5,6 +5,7 @@ import aoc.utils.geometry.Coord
 import aoc.utils.geometry.Rect
 import org.junit.jupiter.api.Assertions.assertEquals
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class Array2DTest {
@@ -258,6 +259,52 @@ class Array2DTest {
             
         """.trimIndent(), res2
         )
+    }
+
+    @Test
+    fun testShiftLeft() {
+        val arr = Array2D(listOf(
+            1,2,3,4,
+            5,6,7,8),4,2)
+        arr.shiftLeft(0, 0)
+        assertEquals(Array2D(listOf(
+            1,2,3,4,
+            5,6,7,8),4,2), arr)
+        arr.shiftLeft(1, 0)
+        assertEquals(Array2D(listOf(
+            2,3,4,0,
+            6,7,8,0),4,2), arr)
+        arr.shiftLeft(2, 9)
+        assertEquals(Array2D(listOf(
+            4,0,9,9,
+            8,0,9,9),4,2), arr)
+        arr.shiftLeft(4, 0)
+        assertEquals(Array2D(4, 2, 0), arr)
+        assertFailsWith<IllegalArgumentException> { arr.shiftLeft(-1, 0) }
+        assertFailsWith<IllegalArgumentException> { arr.shiftLeft(5, 0) }
+    }
+
+    @Test
+    fun testShiftRight() {
+        val arr = Array2D(listOf(
+            1,2,3,4,
+            5,6,7,8),4,2)
+        arr.shiftRight(0, 0)
+        assertEquals(Array2D(listOf(
+            1,2,3,4,
+            5,6,7,8),4,2), arr)
+        arr.shiftRight(1, 0)
+        assertEquals(Array2D(listOf(
+            0,1,2,3,
+            0,5,6,7),4,2), arr)
+        arr.shiftRight(2, 9)
+        assertEquals(Array2D(listOf(
+            9,9,0,1,
+            9,9,0,5),4,2), arr)
+        arr.shiftRight(4, 0)
+        assertEquals(Array2D(4, 2, 0), arr)
+        assertFailsWith<IllegalArgumentException> { arr.shiftRight(-1, 0) }
+        assertFailsWith<IllegalArgumentException> { arr.shiftRight(5, 0) }
     }
 
     @Test

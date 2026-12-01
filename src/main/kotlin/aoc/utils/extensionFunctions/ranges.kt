@@ -27,7 +27,7 @@ fun IntRange.intersectRange(range2: IntRange): Boolean {
     return !(range2.last < start || range2.first > endInclusive)
 }
 
-fun LongRange.intsectRange(range2: LongRange): Boolean {
+fun LongRange.intersectRange(range2: LongRange): Boolean {
     return !(range2.last < start || range2.first > endInclusive)
 }
 

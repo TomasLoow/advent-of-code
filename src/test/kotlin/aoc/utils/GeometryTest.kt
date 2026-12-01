@@ -2,6 +2,7 @@ package aoc.utils
 
 import aoc.utils.geometry.Coord
 import aoc.utils.geometry.Rect
+import aoc.utils.geometry.minus
 import aoc.utils.geometry.plus
 import aoc.utils.geometry.times
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -17,6 +18,8 @@ class GeometryTest {
         assertEquals(6 to -2, v + v)
         assertEquals(2 * v, v + v)
         assertEquals(2 * v, v * 2)
+
+        assertEquals(0 to 0, v - v)
     }
 
     @Test

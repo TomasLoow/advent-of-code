@@ -38,6 +38,16 @@ fun parseAllPositiveLongs(data: String): List<Long> {
     return findAllNumbers.findAll(data).map { it.value.toLong() }.toList()
 }
 
+fun parseAllSignedInts(data: String): List<Int> {
+    val findAllNumbers = Regex("""[+-]?\d+""")
+    return findAllNumbers.findAll(data).map { it.value.toInt() }.toList()
+}
+
+fun parseAllSignedLongs(data: String): List<Long> {
+    val findAllNumbers = Regex("""[+-]?\d+""")
+    return findAllNumbers.findAll(data).map { it.value.toLong() }.toList()
+}
+
 /**
  * Parses a file where the input is divided into multiple blocks separated by two newlines.
  * Each such block is parsed by the provided parser and a list of its results is returned

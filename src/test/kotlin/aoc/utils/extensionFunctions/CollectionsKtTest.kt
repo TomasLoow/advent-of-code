@@ -10,6 +10,42 @@ import kotlin.test.assertFalse
 class CollectionsKtTest {
 
     @Test
+    fun `test shiftLeft`() {
+        val values = arrayOf(1, 2, 3)
+        assertEquals(1, values.shiftLeft(0))
+        kotlin.test.assertContentEquals(arrayOf(2,3,0), values)
+        val single = arrayOf(7)
+        assertEquals(7, single.shiftLeft(9))
+        kotlin.test.assertContentEquals(arrayOf(9), single)
+        kotlin.test.assertFailsWith<IndexOutOfBoundsException> { emptyArray<Int>().shiftLeft(0) }
+    }
+
+    @Test
+    fun `test shiftRight`() {
+        val values = arrayOf(1, 2, 3)
+        assertEquals(3, values.shiftRight(0))
+        kotlin.test.assertContentEquals(arrayOf(0, 1, 2), values)
+        val single = arrayOf(7)
+        assertEquals(7, single.shiftRight(9))
+        kotlin.test.assertContentEquals(arrayOf(9), single)
+        kotlin.test.assertFailsWith<IndexOutOfBoundsException> { emptyArray<Int>().shiftRight(0) }
+    }
+
+    @Test
+    fun `test countIncreases`() {
+        assertEquals(3L, listOf(1,2,2,1,3,4).countIncreases())
+        assertEquals(0L, emptyList<Int>().countIncreases())
+        assertEquals(0L, listOf(1).countIncreases())
+    }
+
+    @Test
+    fun `test countDecreases`() {
+        assertEquals(2L, listOf(5, 3, 3, 4, 1).countDecreases())
+        assertEquals(0L, emptyList<Int>().countDecreases())
+        assertEquals(0L, listOf(1).countDecreases())
+    }
+
+    @Test
     fun `test rotateRight and rotateLeft with an empty list`() {
         val emptyList = emptyList<Int>()
         assertEquals(emptyList, emptyList.rotateLeft(7))
@@ -103,6 +139,7 @@ class CollectionsKtTest {
         )
         assertEquals(a2, a1.mirrorDiagonally())
 
+        assertEquals(a1, a1.mirrorDiagonally().mirrorDiagonally())
         val a3 = listOf(
             listOf(1, 2, 3),
         )

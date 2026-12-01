@@ -13,6 +13,18 @@ fun <T> Array<T>.shiftLeft(emptyValue: T): T {
     return head
 }
 
+/** Shifts an array in place so that elements at idx move to idx+1,
+ * sets the first element to emptyValue.
+ * Returns the last element which is 'pushed out' of the array */
+fun <T> Array<T>.shiftRight(emptyValue: T): T {
+    val tail = this[size - 1]
+    for (idx in size - 1 downTo 1) {
+        this[idx] = this[idx - 1]
+    }
+    this[0] = emptyValue
+    return tail
+}
+
 /**
  * Rotates the elements of the list to the left by the specified number of positions.
  * Items that rotate out at the left end are placed at the right end.
@@ -144,11 +156,15 @@ fun Collection<Int>.countIncreases(): Long {
     return zipWithNext().count { it.first < it.second }.toLong()
 }
 
+fun Collection<Int>.countDecreases(): Long {
+    return zipWithNext().count { it.first > it.second }.toLong()
+}
+
 /**
  * mirror the data across the diagonal
  * The output satisfies `∀ (x, y): input.mirrorDiagonally()[y][x] = input[x][y]`
  *
- * The input must be rectangular but need not be square.
+ * The input must be non-empty and rectangular but need not be square.
  */
 fun <T> List<List<T>>.mirrorDiagonally(): List<List<T>> {
     val width = this.first().size

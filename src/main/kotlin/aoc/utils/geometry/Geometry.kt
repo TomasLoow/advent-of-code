@@ -16,6 +16,7 @@ enum class Axis3D {
 typealias Vector = Pair<Int, Int>
 
 operator fun Vector.plus(v2: Vector) = Pair(first + v2.first, second + v2.second)
+operator fun Vector.minus(v2: Vector) = Pair(first - v2.first, second - v2.second)
 operator fun Vector.times(factor: Int) = Pair(first * factor, second * factor)
 operator fun Int.times(pair: Vector) = Pair(pair.first * this, pair.second * this)
 

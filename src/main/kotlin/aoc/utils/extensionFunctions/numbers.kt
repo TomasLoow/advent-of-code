@@ -149,6 +149,12 @@ fun Int.toBinaryArray(): BooleanArray {
     return BooleanArray(binaryString.length) { binaryString[it] == '1' }
 }
 
+fun Long.toBinaryArray(): BooleanArray {
+    require(this >= 0) { "undefined for negative numbers" }
+    val binaryString = this.toString(2)
+    return BooleanArray(binaryString.length) { binaryString[it] == '1' }
+}
+
 
 fun BooleanArray.toInt(): Int {
     return this.fold(0) { acc, bit -> (acc * 2) + if (bit) 1 else 0 }
@@ -156,6 +162,14 @@ fun BooleanArray.toInt(): Int {
 
 fun Collection<Boolean>.toInt(): Int {
     return this.fold(0) { acc, bit -> (acc * 2) + if (bit) 1 else 0 }
+}
+
+fun BooleanArray.toLong(): Long {
+    return this.fold(0L) { acc, bit -> (acc * 2) + if (bit) 1 else 0 }
+}
+
+fun Collection<Boolean>.toLong(): Long {
+    return this.fold(0L) { acc, bit -> (acc * 2) + if (bit) 1 else 0 }
 }
 
 

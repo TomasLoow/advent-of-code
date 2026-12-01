@@ -352,6 +352,28 @@ class Array2D<T : Any> {
         (data.size - shift until data.size).forEach { data[it] = fill }
     }
 
+    fun shiftLeft(columns: Int, fill: T) {
+        require(columns in 0..width)
+        (0 until height).forEach { y ->
+            val start = y * width
+            (0 until width - columns).forEach { x ->
+                data[start + x] = data[start + x + columns]
+            }
+            (width - columns until width).forEach { x -> data[start + x] = fill }
+        }
+    }
+
+    fun shiftRight(columns: Int, fill: T) {
+        require(columns in 0..width)
+        (0 until height).forEach { y ->
+            val start = y * width
+            (width - 1 downTo columns).forEach { x ->
+                data[start + x] = data[start + x - columns]
+            }
+            (0 until columns).forEach { x -> data[start + x] = fill }
+        }
+    }
+
     @Suppress("unused")
     fun toImage(numColors: Int, filename: String, func: (T) -> Int) {
         val bw = BufferedWriter(FileWriter(filename))
