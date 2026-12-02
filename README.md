@@ -14,7 +14,9 @@ Partial solutions for
 * [2020](https://adventofcode.com/2020/)
 * [2021](https://adventofcode.com/2021/)
 * [2023](https://adventofcode.com/2023/)
+* [2025](https://adventofcode.com/2025/)
+* [2026](https://adventofcode.com/2026/)
 
 To run the code, download your personal input files by following the instructions in
-/input/README.md. Once that's done, the main.kt file should run all the problems. You can modify which problems to run by modifying that file in the obvious ways. 
+/input/README.md. Once that's done, the main.kt file should run all the problems. You can decide which problems to run by modifying that file in the obvious ways. 
 
