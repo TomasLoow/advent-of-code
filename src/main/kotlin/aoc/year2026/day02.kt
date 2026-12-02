@@ -18,11 +18,13 @@ open class Day02Problem : DailyProblem<Int>() {
     }
 
     private fun runProgram(d: List<Int>): Int {
-        val diffs = (listOf(0) + d).zipWithNext().map { it.second - it.first }.map {
-            val d = (it + 6) % 6
-            if (d == 0) 6 else d
-        }
-        return diffs.sum()
+        return (listOf(0) + d)
+            .zipWithNext()
+            .map { it.second - it.first }
+            .sumOf {
+                val d = (it + 6) % 6
+                if (d == 0) 6 else d
+            }
     }
 
     override fun part1(): Int {
@@ -40,5 +42,5 @@ val day02Problem = Day02Problem()
 @OptIn(ExperimentalTime::class)
 fun main() {
     day02Problem.testData = false
-    day02Problem.runBoth(1)
+    day02Problem.runBoth(100000)
 }
