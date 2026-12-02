@@ -11,6 +11,7 @@ abstract class DailyProblem<Res> {
     abstract val year: Int
     abstract val name: String
     var testData = false
+    var mockedData: String? = null
 
     open fun commonParts() {}
 
@@ -23,6 +24,7 @@ abstract class DailyProblem<Res> {
     }
 
     fun getInputText(): String {
+        if (mockedData != null) return mockedData!!
         return getInputFile().readText().ensureNl()
     }
 
