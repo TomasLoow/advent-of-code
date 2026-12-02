@@ -362,13 +362,14 @@ class Array2DTest {
     }
 
     @Test
-    fun `test closest`() {
-        val arr = Array2D(10, 10) { (x, y) ->
-            (x + y) % 10
-        }
-
-        val c = arr.closest(Coord(3,0)) { c,v -> v == 5 }
-        assertTrue(c in listOf(Coord(5,0), Coord(4,1), Coord(3,2)))
-        assertEquals(5, arr[c!!])
+    fun testFloodFill() {
+        val arr = Array2D(listOf(
+            listOf(1, 1, 0, 1),
+            listOf(1, 0, 1, 1),
+            listOf(0, 0, 0, 1)
+        ))
+        assertEquals(setOf(Coord(0, 0), Coord(1, 0), Coord(0, 1)), arr.floodFill(Coord(0, 0)))
+        assertEquals(setOf(Coord(3, 0), Coord(2, 1), Coord(3, 1), Coord(3, 2)), arr.floodFill(Coord(3, 0)))
+        assertEquals(setOf(Coord(2, 0)), arr.floodFill(Coord(2, 0)))
     }
 }

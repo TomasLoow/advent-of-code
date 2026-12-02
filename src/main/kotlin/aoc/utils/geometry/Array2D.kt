@@ -17,6 +17,16 @@ class Array2D<T : Any> {
 
     internal val data: Array<Any>
 
+    private constructor(raw: Array<Any>, width: Int, height: Int) {
+        require(raw.size == height * width)
+        this.width = width
+        this.height = height
+        this.rect = Rect(Coord(0, 0), Coord(width - 1, height - 1))
+        this.data = raw
+    }
+
+    constructor(raw: Collection<T>, width: Int, height: Int): this(raw.toTypedArray(), width, height)
+
     constructor(input: Collection<Collection<T>>) {
         this.height = input.size
         this.width = input.first().size
@@ -24,14 +34,6 @@ class Array2D<T : Any> {
 
         val flatInput = input.flatten()
         this.data = flatInput.toTypedArray()
-    }
-
-    constructor(raw: Collection<T>, width: Int, height: Int) {
-        require(raw.size == height * width)
-        this.width = width
-        this.height = height
-        this.rect = Rect(Coord(0, 0), Coord(width - 1, height - 1))
-        this.data = raw.toTypedArray()
     }
 
     constructor(width: Int, height: Int, initial: T) {
@@ -116,8 +118,8 @@ class Array2D<T : Any> {
         val newHeight = r.height
         val newWidth = r.width
         val raw = buildList {
-            r.yRange.map { y ->
-                r.xRange.map { x ->
+            r.yRange.forEach { y ->
+                r.xRange.forEach { x ->
                     add(this@Array2D[x, y])
                 }
             }
@@ -138,9 +140,7 @@ class Array2D<T : Any> {
         r.yRange.forEach { y ->
             val startIdx = c2Idx(r.xRange.first, y)
             val lastIdx = c2Idx(r.xRange.last, y)
-            (startIdx..lastIdx).forEach { idx: Int ->
-                data[idx] = value as Any
-            }
+            java.util.Arrays.fill(data, startIdx, lastIdx + 1, value)
         }
     }
 
@@ -179,26 +179,30 @@ class Array2D<T : Any> {
         val pattern = if (diagonal) stepsWithDiagonals else stepsWithoutDiagonals
         val idx = c2Idx(c)
 
-        if (onEdge(c)) {
-            return pattern.map { it + idx }.filter {
-                it >= 0 && it < data.size && ((it % width) - (c.x)).absoluteValue <= 1
-            }.map(::idx2c)
-        } else {
-            return pattern.map { (idx2c(it + idx)) }
+        val edge = onEdge(c)
+        val result = ArrayList<Coord>(pattern.size)
+        for (step in pattern) {
+            val nIdx = idx + step
+            if (!edge || nIdx >= 0 && nIdx < data.size && ((nIdx % width) - c.x).absoluteValue <= 1) {
+                result.add(idx2c(nIdx))
+            }
         }
+        return result
     }
 
     fun neighbourValues(c: Coord, diagonal: Boolean = true): List<T> {
         val pattern = if (diagonal) stepsWithDiagonals else stepsWithoutDiagonals
         val idx = c2Idx(c)
 
-        if (onEdge(c)) {
-            return pattern.map { it + idx }.filter { nIdx ->
-                nIdx >= 0 && nIdx < data.size && ((nIdx % width) - (c.x)).absoluteValue <= 1
-            }.map { nIdx -> data[nIdx] as T }
-        } else {
-            return pattern.map { data[it + idx] as T }
+        val edge = onEdge(c)
+        val result = ArrayList<T>(pattern.size)
+        for (step in pattern) {
+            val nIdx = idx + step
+            if (!edge || nIdx >= 0 && nIdx < data.size && ((nIdx % width) - c.x).absoluteValue <= 1) {
+                result.add(data[nIdx] as T)
+            }
         }
+        return result
 
     }
 
@@ -207,11 +211,21 @@ class Array2D<T : Any> {
     }
 
     fun <R : Any> map(function: (T) -> R): Array2D<R> {
-        return Array2D(data.map { function(it as T) }, width, height)
+        val mapped = Array<Any>(data.size) { function(data[it] as T) }
+        return Array2D(mapped, width, height)
     }
 
     fun <R : Any> mapIndexed(function: (Coord, T) -> R): Array2D<R> {
-        return Array2D(allCoords.zip(data).map { (c, v) -> function(c, v as T) }, width, height)
+        val bounds = rect
+        val size = data.size
+        var index = 0
+        val mapped = arrayOfNulls<Any>(size)
+        loop@ for (y in bounds.yRange) for (x in bounds.xRange) {
+            if (index == size) break@loop
+            mapped[index] = function(Coord(x, y), data[index] as T)
+            index++
+        }
+        return Array2D(mapped as Array<Any>, width, height)
     }
 
     /** like mapIndexed but saves the data into an already existing array. Nice for performance. */
@@ -244,11 +258,6 @@ class Array2D<T : Any> {
     }
 
 
-    fun closest(c: Coord, function: (Coord, T) -> Boolean): Coord? {
-        // TODO Optimize!
-        return filterToList(function).minByOrNull { c.manhattanDistanceTo(it.first) }?.first
-    }
-
     /**
      * Searches through a 2D grid and finds the first element, along with its coordinate,
      * that satisfies the given condition.
@@ -270,11 +279,18 @@ class Array2D<T : Any> {
     }
 
     fun findFirst(function: (T) -> Boolean): Pair<Coord, T>? {
-        return findFirstIndexedByCoordinate { _, v -> function(v) }
+        repeat(data.size) { idx ->
+            val value = data[idx] as T
+            if (function(value)) return Pair(idx2c(idx), value)
+        }
+        return null
     }
 
     fun coordOfFirst(value: T): Coord? {
-        return findFirstIndexedByCoordinate { _, v -> (v == value) }?.first
+        repeat(data.size) { idx ->
+            if (data[idx] == value) return idx2c(idx)
+        }
+        return null
     }
 
     fun <Q> mapAndFilterToListByNotNull(block: (Coord, T) -> Q?): List<Q> {
@@ -300,27 +316,27 @@ class Array2D<T : Any> {
 
     fun floodFill(coord: Coord): Set<Coord> {
         val v = get(coord)
-        val filled = mutableSetOf<Coord>()
-        val toVisitQueue = mutableListOf(coord)
+        val filled = mutableSetOf(coord)
+        val toVisitQueue = ArrayDeque<Coord>()
+        toVisitQueue.addLast(coord)
         while (toVisitQueue.isNotEmpty()) {
             val possibleCoord = toVisitQueue.removeFirst()
-            if (possibleCoord in filled) continue
-            filled.add(possibleCoord)
-            toVisitQueue.addAll(
-                neighbourCoords(possibleCoord, diagonal = false).filter { get(it) == v && it !in filled })
+            for (neighbour in neighbourCoords(possibleCoord, diagonal = false)) {
+                if (get(neighbour) == v && filled.add(neighbour)) toVisitQueue.addLast(neighbour)
+            }
         }
         return filled
     }
 
     fun show(renderer: (T) -> String): String {
-        return buildList {
+        return buildString {
             rect.yRange.forEach { y ->
                 rect.xRange.forEach { x ->
-                    add(renderer(this@Array2D[x, y]))
+                    append(renderer(this@Array2D[x, y]))
                 }
-                add("\n")
+                append('\n')
             }
-        }.joinToString("")
+        }
     }
 
     fun print(renderer: (T) -> String) {
@@ -337,40 +353,34 @@ class Array2D<T : Any> {
     }
 
     fun shiftDown(lines: Int, fill: T) {
+        require(lines <= height) { "Cannot shift more lines that array height" }
         val shift = width * lines
-        (data.size - 1 downTo shift).forEach { idx ->
-            data[idx] = data[idx - shift]
-        }
-        (0 until shift).forEach { data[it] = fill }
+        System.arraycopy(data, 0, data, shift, data.size - shift)
+        java.util.Arrays.fill(data, 0, shift, fill)
     }
 
     fun shiftUp(lines: Int, fill: T) {
+        require(lines <= height) { "Cannot shift more lines that array height" }
         val shift = width * lines
-        (0 until data.size - shift).forEach { idx ->
-            data[idx] = data[idx + shift]
-        }
-        (data.size - shift until data.size).forEach { data[it] = fill }
+        System.arraycopy(data, shift, data, 0, data.size - shift)
+        java.util.Arrays.fill(data, data.size - shift, data.size, fill)
     }
 
     fun shiftLeft(columns: Int, fill: T) {
-        require(columns in 0..width)
-        (0 until height).forEach { y ->
+        require(columns in 0..width) { "Cannot shift more columns that array width" }
+        for (y in 0 until height) {
             val start = y * width
-            (0 until width - columns).forEach { x ->
-                data[start + x] = data[start + x + columns]
-            }
-            (width - columns until width).forEach { x -> data[start + x] = fill }
+            System.arraycopy(data, start + columns, data, start, width - columns)
+            java.util.Arrays.fill(data, start + width - columns, start + width, fill)
         }
     }
 
     fun shiftRight(columns: Int, fill: T) {
-        require(columns in 0..width)
-        (0 until height).forEach { y ->
+        require(columns in 0..width) { "Cannot shift more columns that array width" }
+        for (y in 0 until height) {
             val start = y * width
-            (width - 1 downTo columns).forEach { x ->
-                data[start + x] = data[start + x - columns]
-            }
-            (0 until columns).forEach { x -> data[start + x] = fill }
+            System.arraycopy(data, start, data, start + columns, width - columns)
+            java.util.Arrays.fill(data, start, start + columns, fill)
         }
     }
 
@@ -416,8 +426,8 @@ class Array2D<T : Any> {
         return r.allCoords.sumOf { c -> function(this[c]) }
     }
 
-    private val stepsWithDiagonals: Array<Int> by lazy {
-        arrayOf(
+    private val stepsWithDiagonals: IntArray by lazy {
+        intArrayOf(
             width,
             width - 1,
             width + 1,
@@ -429,8 +439,8 @@ class Array2D<T : Any> {
         )
     }
 
-    private val stepsWithoutDiagonals: Array<Int> by lazy {
-        arrayOf(
+    private val stepsWithoutDiagonals: IntArray by lazy {
+        intArrayOf(
             width,
             1,
             -1,
