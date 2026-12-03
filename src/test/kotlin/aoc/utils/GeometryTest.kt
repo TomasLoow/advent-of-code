@@ -2,11 +2,17 @@ package aoc.utils
 
 import aoc.utils.geometry.Coord
 import aoc.utils.geometry.Rect
+import aoc.utils.geometry.Vector
 import aoc.utils.geometry.minus
 import aoc.utils.geometry.plus
+import aoc.utils.geometry.rotate180
+import aoc.utils.geometry.rotateCCW
+import aoc.utils.geometry.rotateCW
 import aoc.utils.geometry.times
 import org.junit.jupiter.api.Assertions.assertEquals
+import kotlin.math.roundToInt
 import kotlin.test.Test
+
 
 class GeometryTest {
     @Test
@@ -38,4 +44,35 @@ class GeometryTest {
         assertEquals(Coord(0, 10), rDuo.bottomLeft)
 
     }
+
+    @Test
+    fun `test vector rotation`() {
+        val v = Vector(4,5)
+        assertEquals(Vector(-5,4), v.rotateCW())
+        assertEquals(Vector(-4,-5), v.rotate180())
+        assertEquals(Vector(5,-4), v.rotateCCW())
+
+        val v2 = Vector(10,0)
+        assertEquals(Vector(0,10), v2.rotateCW())
+        assertEquals(Vector(-10,0), v2.rotate180())
+        assertEquals(Vector(0,-10), v2.rotateCCW())
+
+
+        repeat(100) { // Random property tests
+            val randomV = Vector((Math.random()*1000).roundToInt(),(Math.random()*1000).roundToInt())
+            assertEquals(randomV.rotateCW().rotateCW().rotateCW().rotateCW(), randomV)
+            assertEquals(randomV.rotateCCW().rotateCCW().rotateCCW().rotateCCW(), randomV)
+            assertEquals(randomV.rotate180().rotate180(), randomV)
+
+            assertEquals(randomV.rotate180(), randomV.rotateCW().rotateCW())
+            assertEquals(randomV.rotate180(), randomV.rotateCCW().rotateCCW())
+
+            // Walk in square
+            val c = Coord(0,0)
+            assertEquals(c, c + randomV + randomV.rotateCW() + randomV.rotate180() + randomV.rotateCCW())
+        }
+
+
+    }
+
 }

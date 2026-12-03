@@ -29,6 +29,10 @@ fun Vector.decomposeDirs(): Map<Direction, Int> {
     }
 }
 
+fun Vector.rotateCW(): Vector = Vector(-second, first)
+fun Vector.rotateCCW(): Vector = Vector(second, -first)
+fun Vector.rotate180(): Vector = Vector(-first, -second)
+
 /**
  * For a list of coordinates, return the cartesian directions that need to be taken to follow it.
  *
