@@ -75,9 +75,16 @@ class Day05Problem : DailyProblem<Int>() {
 
     override fun part2(): Int {
         val set = mutableSetOf(0)
+        val havePushed = mutableSetOf<Int>()
         while (true) {
             val size = set.size
-            set.addAll(set.flatMap { v -> buttons.map { b -> b.pushWithLimit(v) } })
+            set.addAll(set.flatMap { v ->
+                if (v in havePushed) emptyList<Int>()
+                else {
+                    havePushed.add(v)
+                    buttons.map { b -> b.pushWithLimit(v) }
+                }
+            })
             if (set.size == size) break
         }
         return set.sum()
@@ -89,5 +96,5 @@ val day05Problem = Day05Problem()
 @OptIn(ExperimentalTime::class)
 fun main() {
     day05Problem.testData = false
-    day05Problem.runBoth(100)
+    day05Problem.runBoth(1000)
 }
