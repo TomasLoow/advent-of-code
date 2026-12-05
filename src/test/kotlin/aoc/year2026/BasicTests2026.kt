@@ -34,4 +34,12 @@ class BasicTests2026 {
         assertEquals(31, problem.part1(), "Correct Answer day ${problem.number} part 1")
         assertEquals(16, problem.part2(), "Correct Answer day ${problem.number} part 2")
     }
+    @Test
+    fun testDay5() {
+        // Uses the test data from part 2
+        val problem = Day05Problem().apply { testData = true }
+        problem.commonParts()
+        assertEquals(4268, problem.part1(), "Correct Answer day ${problem.number} part 1")
+        assertEquals(35332647, problem.part2(), "Correct Answer day ${problem.number} part 2")
+    }
 }
