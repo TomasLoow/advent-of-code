@@ -25,7 +25,7 @@ class Array2D<T : Any> {
         this.data = raw
     }
 
-    constructor(raw: Collection<T>, width: Int, height: Int): this(raw.toTypedArray(), width, height)
+    constructor(raw: Collection<T>, width: Int, height: Int) : this(raw.toTypedArray(), width, height)
 
     constructor(input: Collection<Collection<T>>) {
         this.height = input.size
@@ -467,6 +467,16 @@ class Array2D<T : Any> {
         result = 31 * result + height
         result = 31 * result + width
         return result
+    }
+
+    fun edgeCoordsCW(): Sequence<Coord> {
+        check((height > 1) && (width > 1)) { "Too smol" }
+        return sequence {
+            for (x in 0 until width) yield(Coord(x, 0))
+            for (y in 1 until height) yield(Coord(width - 1, y))
+            for (x in width - 2 downTo 0) yield(Coord(x, height - 1))
+            for (y in height - 2 downTo 1) yield(Coord(0, y))
+        }
     }
 }
 

@@ -6,4 +6,5 @@ val solvedProblems = listOf(
     day03Problem,
     day04Problem,
     day05Problem,
+    day06Problem,
 )
