@@ -469,6 +469,9 @@ class Array2D<T : Any> {
         return result
     }
 
+    /**
+     * Produces the edge coordinates of the Array, starting at Coord(0,0) (top left) and moving clockwise
+     */
     fun edgeCoordsCW(): Sequence<Coord> {
         check((height > 1) && (width > 1)) { "Too smol" }
         return sequence {

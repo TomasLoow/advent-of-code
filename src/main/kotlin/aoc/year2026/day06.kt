@@ -8,6 +8,8 @@ import aoc.utils.extensionFunctions.nonEmptyLines
 import aoc.utils.geometry.Array2D
 import aoc.utils.geometry.Coord
 import java.lang.Integer.parseInt
+import kotlin.math.absoluteValue
+import kotlin.math.sign
 import kotlin.time.ExperimentalTime
 
 private typealias Node = Int
@@ -103,9 +105,10 @@ class Day6Problem : DailyProblem<String>() {
     private fun findAffineTransform(knownMappings: List<Pair<Coord, Coord>>): ((Coord) -> Coord) {
         check(knownMappings.size > 1)
         /*
-         * A*f + b = t
+         * A*from + b = to
          */
 
+        // Get rid of b
         val (from1, to1) = knownMappings[0]
         val (from2, to2) = knownMappings[1]
         val f = from1 - from2
@@ -115,25 +118,37 @@ class Day6Problem : DailyProblem<String>() {
          * A*f = t
          */
 
-        if (f.first == f.second ) {
+
+        // find A matrix
+        if (f.first == f.second) {
             // We cannot find the chirality using the simple inspection case, lets try with the next known in the list and hope we have better luck!
             return findAffineTransform(knownMappings.drop(1))
         }
-        val aMatrix: ((Coord) -> Coord) =
-            if (f.first == t.first && f.second == t.second) { (a, b) -> Coord(a, b) }
-            else if (f.first == t.first && f.second == -t.second) { (a, b) -> Coord(a, -b) }
-            else if (f.first == -t.first && f.second == -t.second) { (a, b) -> Coord(-a, -b) }
-            else if (f.first == -t.first && f.second == -t.second) { (a, b) -> Coord(-a, -b) }
-            else if (f.first == t.second && f.second == t.first) { (a, b) -> Coord(b, a) }
-            else if (f.first == -t.second && f.second == t.first) { (a, b) -> Coord(-b, a) }
-            else if (f.first == t.second && f.second == -t.first) { (a, b) -> Coord(b, -a) }
-            else if (f.first == -t.second && f.second == -t.first) { (a, b) -> Coord(-b, -a) }
-            else TODO("UNPOSSIBLE!")
+        /*  Let's name the matrix elements
+            [p,q] * [f.x]  = [t.x]
+            [r,s] * [f.y]  = [t.y]
+         */
+        var (p, q, r, s) = listOf(0, 0, 0, 0)
+        // We know A is a k*90deg rotation for some k plus maybe a mirroring, so either p=s=0 or r=q=0 and the other two elements are -1 or 1
+        if (f.first.absoluteValue == t.first.absoluteValue) {  // Identity, mirrored in one axis or 180deg rotation
+            if (f.first.sign == t.first.sign) p = 1 else p = -1
+            if (f.second.sign == t.second.sign) s = 1 else s = -1
+        } else if (f.first.absoluteValue == t.second.absoluteValue) {  //Rotation 90deg either dir, or mirrored along a diagonal
+            if (f.first.sign == t.second.sign) r = 1 else r = -1
+            if (f.second.sign == t.first.sign) q = 1 else q = -1
+        }
 
+        // create the "matrix" (linear transform to be more correct)
+        fun aMatrix(c: Coord): Coord {
+            return Coord(
+                c.x * p + c.y * q,
+                c.x * r + c.y * s
+            )
+        }
+        // reconstruct b now that A is known.
         val b = to1 - aMatrix(from1)
-
+        // Create the affine transform
         val affine: (Coord) -> Coord = { v -> aMatrix(v) + b }
-
         //check(knownMappings.all { affine(it.first) == it.second })
         return affine
     }
@@ -170,5 +185,5 @@ val day06Problem = Day6Problem()
 @OptIn(ExperimentalTime::class)
 fun main() {
     day06Problem.testData = false
-    day06Problem.runBoth(100)
+    day06Problem.runBoth(1000)
 }
